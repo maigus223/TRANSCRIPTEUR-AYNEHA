@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Transcripteur AYNEHA</title>
-<meta name="description" content="Transcripteur latin vers AYNEHA : tapez le songhay en lettres latines, il s'affiche en écriture AYNEHA, de droite à gauche.">
+<meta name="description" content="Transcripteur latin ⇄ AYNEHA : tapez le songhay en lettres latines, il s'affiche en écriture AYNEHA, de droite à gauche ; ou tapez un texte AYNEHA pour le lire en lettres latines.">
 <meta name="author" content="Mahamadou Issiaka MAIGA (MAIGUS)">
 <!-- Concepteur et créateur : Mahamadou Issiaka MAIGA (MAIGUS)
      SPDX-License-Identifier: GPL-3.0-or-later -->
@@ -113,6 +113,34 @@ button:focus-visible, .key-btn:focus-visible, .debug-toggle:focus-visible { outl
 }
 .footer-credit strong { color: var(--orange-doux); }
 .footer-credit a { color: var(--encre-douce); }
+.sens-btn { display: inline-block; margin: 0 0 18px; padding: 11px 20px; border: 0; border-radius: 999px; background: var(--orange); color: #fff; font-weight: 700; font-size: .95rem; cursor: pointer; }
+#input.ay-input { font-family: 'Ayneha Pro'; direction: rtl; unicode-bidi: bidi-override; font-size: 1.9rem; }
+#output.latin { font-family: inherit; direction: ltr; unicode-bidi: normal; font-size: 1.4rem; text-align: left; white-space: pre-wrap; }
+[hidden] { display: none !important; }
+.clavier { --nuit: #0E1A30; --nuit-2: #142441; --nuit-3: #1C3157; --sable: #F5EDDF; --orange: #F07C22; --orange-clair: #FFA35A;
+  background: var(--nuit); border-radius: 16px; padding: 8px; margin-top: 14px; user-select: none; -webkit-user-select: none; }
+.ak-row { display: flex; gap: 5px; margin-bottom: 5px; }
+.ak-row:last-child { margin-bottom: 0; }
+.ak-key { position: relative; flex: 1 1 0; min-width: 0; height: 54px; border: 0; border-radius: 9px; background: var(--nuit-3); color: var(--sable); display: flex; align-items: center; justify-content: center; cursor: pointer; touch-action: manipulation; padding: 0; }
+.ak-key .ak-glyph { font-family: "Ayneha Pro", sans-serif; font-size: 2.15rem; line-height: 1; pointer-events: none; }
+.ak-key-action { background: var(--nuit-2); }
+.ak-key-enter { background: var(--orange); color: var(--nuit); }
+.ak-key-space .ak-glyph { font-size: 1.6rem; }
+.ak-key.ak-icon { font-size: 1.6rem; }
+.ak-key.ak-pressed { background: var(--orange); color: var(--nuit); }
+.ak-has-variants::after { content: ""; position: absolute; top: 6px; right: 7px; width: 5px; height: 5px; border-radius: 50%; background: var(--orange-clair); }
+.ak-mirror, .ak-icon-mirror { display: inline-block; transform: scaleX(-1); }
+.ak-popup { position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%); display: flex; gap: 5px; background: var(--nuit); border: 2px solid var(--orange); border-radius: 12px; padding: 6px; z-index: 30; }
+.ak-popup-key { min-width: 64px; height: 64px; border: 0; border-radius: 9px; background: var(--nuit-3); color: var(--sable); display: flex; align-items: center; justify-content: center; cursor: pointer; }
+.ak-popup-key .ak-glyph { font-family: "Ayneha Pro", sans-serif; font-size: 2.6rem; }
+.ak-popup-key:hover { background: var(--orange); color: var(--nuit); }
+@media (max-width: 560px) {
+  .ak-key { height: 46px; border-radius: 7px; }
+  .ak-key .ak-glyph { font-size: 1.55rem; }
+  .ak-row { gap: 3px; margin-bottom: 4px; }
+  .clavier { padding: 5px; }
+  .ak-popup-key { min-width: 52px; height: 52px; }
+}
 </style>
 </head>
 <body>
@@ -121,12 +149,15 @@ button:focus-visible, .key-btn:focus-visible, .debug-toggle:focus-visible { outl
     <img src="icons/icon-192.png" alt="" width="52" height="52">
     <div>
       <h1>Transcripteur <span>AYNEHA</span></h1>
-      <div class="subtitle">Tapez le songhay en lettres latines : il s'écrit en AYNEHA, de droite à gauche.</div>
+      <div class="subtitle">Tapez le songhay en lettres latines : il s'écrit en AYNEHA, de droite à gauche. Avec le bouton ⇄, tapez ou collez un texte AYNEHA pour le lire en lettres latines.</div>
+      <div class="subtitle">Version 4.0</div>
     </div>
   </header>
 
+  <button type="button" id="sensBtn" class="sens-btn">⇄ Passer de AYNEHA au latin</button>
+
   <div class="card">
-    <label for="input">Texte en latin (forme phonétique songhay)</label>
+    <label for="input" id="inputLabel">Texte en latin (forme phonétique songhay)</label>
     <div class="special-keys" id="specialKeys">
       <button type="button" class="key-btn" data-char="ŋ">ŋ</button>
       <button type="button" class="key-btn" data-char="ɲ">ɲ</button>
@@ -139,10 +170,14 @@ button:focus-visible, .key-btn:focus-visible, .debug-toggle:focus-visible { outl
       <button type="button" class="key-btn" data-char="ũ">ũ</button>
     </div>
     <textarea id="input" placeholder="Ex : haŋa, poŋgeyeŋ, sitarateji, taalammatarey..."></textarea>
+    <div id="clavierZone" hidden>
+      <p class="aide">Clavier AYNEHA : touchez une lettre, gardez le doigt appuyé pour ses formes double, muette, nasalisée ou ouverte.</p>
+      <div class="clavier" id="clavier"></div>
+    </div>
   </div>
 
   <div class="card">
-    <div class="label">Résultat en AYNEHA</div>
+    <div class="label" id="outputLabel">Résultat en AYNEHA</div>
     <div class="output-box">
       <div id="output" class="ay-texte"><span class="vide">Le texte AYNEHA apparaît ici pendant que vous tapez.</span></div>
     </div>
@@ -152,7 +187,7 @@ button:focus-visible, .key-btn:focus-visible, .debug-toggle:focus-visible { outl
       <button type="button" class="secondary" id="copyCodesBtn">Copier les codes Unicode</button>
       <span class="toast" id="toast" role="status" aria-live="polite"></span>
     </div>
-    <p class="aide"><b>Pour WhatsApp / Word</b> : le texte est déjà retourné pour s'afficher de droite à gauche dans les applications qui ne le font pas toutes seules. <b>En ordre normal</b> : pour les logiciels qui gèrent eux-mêmes l'écriture de droite à gauche (comme ce site).</p>
+    <p class="aide" id="aideCopie"><b>Pour WhatsApp / Word</b> : le texte est déjà retourné pour s'afficher de droite à gauche dans les applications qui ne le font pas toutes seules. <b>En ordre normal</b> : pour les logiciels qui gèrent eux-mêmes l'écriture de droite à gauche (comme ce site).</p>
     <button type="button" class="debug-toggle" id="debugToggle" aria-expanded="false">&#9656; Afficher le détail de la transcription</button>
     <div id="debugPanel"></div>
   </div>
@@ -167,13 +202,15 @@ button:focus-visible, .key-btn:focus-visible, .debug-toggle:focus-visible { outl
     </div>
   </div>
 
-  <div class="legend">
-    <b>Règles appliquées :</b> voyelle + n (simple) = nasalisation · lettre doublée = gémination ·
-    consonne suivie d'une autre consonne ou en fin de mot = muette (nue) · sh / š → Σ · c / tch → TΣ ·
-    dj / di + voyelle → DJ · ng (hors contexte vocalique) ou ŋ → Ŋ · voyelle + ng → voyelle nasalisée + g ·
-    gn / ny / ni + voyelle → Ɲ (sauf « nii » → N + I double) · v → w · ɛ, ɔ saisis directement (ouvert),
-    è / ê → ɛ, ô → ɔ · virgule et point-virgule → glyphes dédiés · point d'interrogation en miroir ·
-    autre ponctuation conservée.
+  <div class="legend" id="legende">
+    <b>Règles appliquées :</b> voyelle + n (simple) = voyelle nasalisée · lettre doublée = accent double ·
+    n en fin de mot de plus de trois lettres = N muette · consonne qui n'est pas suivie d'une voyelle = muette ·
+    sh / š → Ʃ · c / tch → TƩ · dj, ou di + voyelle → DJ · ny, ou ni + voyelle, ou ɲ → Ɲ · ŋ → Ŋ ·
+    ŋ au début d'un mot devant une consonne (ŋda, ŋga) → Ŋ muette · nb ou np en début de mot → mb ou mp ·
+    ng, gn → les deux lettres, la première muette · ɛ / è, ɔ / ô → E et O ouverts · v → w ·
+    chiffres, virgule et point-virgule → caractères AYNEHA · point d'interrogation inversé (⸮).<br>
+    <b>Dans l'autre sens (⇄) :</b> chaque caractère AYNEHA donne une seule forme latine, celle du lexique :
+    ã ẽ ĩ õ ũ, ɛ ɔ, lettres doublées, Ʃ = sh, TƩ = c, DJ = dj, Ɲ = ɲ, Ŋ = ŋ.
   </div>
 
   <div class="footer-credit">
@@ -182,318 +219,28 @@ button:focus-visible, .key-btn:focus-visible, .debug-toggle:focus-visible { outl
   </div>
 </div>
 
+<script src="ayneha.js"></script>
+<script src="clavier.js"></script>
 <script>
 // ============================================================
-// TABLE DES CODEPOINTS OFFICIELS (Matrice AYNEHA, U+E000-U+E061)
-// Ces codes de référence sont convertis vers le Plan 16 (U+10FF7C-U+10FFDD)
-// par la fonction plan16() ci-dessous, au moment de l'affichage.
+// MOTEUR : le même que sur ayneha.org (ayneha.js, version 4.0).
+// Latin -> AYNEHA : Ayneha.transcribe ; AYNEHA -> latin : Ayneha.toLatin.
+// Le texte est gardé en ORDRE LOGIQUE ; l'affichage de droite à gauche est fait par le CSS.
 // ============================================================
+const A = window.Ayneha;
+const MOD = { d: 'double', n: 'nasalisé', o: 'ouvert', m: 'muet' };
 
-const CP = {
-  // Chiffres
-  digit: ['E000','E001','E002','E003','E004','E005','E006','E007','E008','E009'],
-
-  // Consonnes de base (sans voyelle)
-  consBase: {
-    B:'E00A', P:'E00B', M:'E00C', F:'E00D', W:'E00E', D:'E00F', T:'E010',
-    N:'E011', L:'E012', R:'E013', S:'E014', Z:'E015', SH:'E016', TS:'E017',
-    J:'E018', DJ:'E019', GN:'E01A', Y:'E01B', G:'E01C', K:'E01D', H:'E01E', NG:'E01F'
-  },
-
-  // Voyelles de base
-  vowBase: { A:'E020', E:'E021', I:'E022', O:'E023', U:'E024' },
-
-  // Combos précomposés voyelles
-  vowDouble:   { A:'E025', E:'E027', I:'E02A', O:'E02C', U:'E02F' },
-  vowNasalise: { A:'E026', E:'E028', I:'E02B', O:'E02D', U:'E030' },
-  vowOuvert:   { E:'E029', O:'E02E' }, // pour ɛ (ouvert de E) et ɔ (ouvert de O)
-
-  // Combos précomposés consonnes
-  consDouble: {
-    B:'E031', P:'E033', M:'E035', F:'E037', W:'E039', D:'E03B', T:'E03D',
-    N:'E03F', L:'E041', R:'E043', S:'E045', Z:'E047', SH:'E049', TS:'E04A',
-    J:'E04B', DJ:'E04C', GN:'E04E', Y:'E04F', G:'E051', K:'E053', NG:'E055'
-    // H : pas de double (règle confirmée)
-  },
-  consMuet: {
-    B:'E032', P:'E034', M:'E036', F:'E038', W:'E03A', D:'E03C', T:'E03E',
-    N:'E040', L:'E042', R:'E044', S:'E046', Z:'E048', DJ:'E04D', Y:'E050',
-    G:'E052', K:'E054', NG:'E056'
-    // SH, TS, J, GN, H : pas de muet (règle confirmée)
-  },
-
-  // Accents génériques (fallback quand pas de combo précomposé)
-  genericDouble: 'E05E',
-  genericMuet:   'E05F',
-
-  // Ponctuation
-  virgule: 'E060',
-  pointVirgule: 'E061'
-};
-
-// Mapping des lettres simples -> identité consonne
-const SINGLE_CONS = {
-  b:'B', p:'P', m:'M', f:'F', w:'W', v:'W', d:'D', t:'T', n:'N', l:'L',
-  r:'R', s:'S', z:'Z', c:'TS', j:'J', y:'Y', g:'G', k:'K', h:'H',
-  'š':'SH', 'ŋ':'NG', 'ɲ':'GN'
-};
-
-const VOWEL_LETTERS = ['a','e','i','o','u'];
-const OPEN_VOWEL_MAP = { 'ɛ':'E', 'ɔ':'O' }; // voyelles ouvertes saisies directement
-// voyelles nasalisées saisies directement (copier-coller depuis un autre document)
-const DIRECT_NASAL_VOWEL_MAP = { 'ã':'A', 'ẽ':'E', 'ĩ':'I', 'õ':'O', 'ũ':'U' };
-
-const SPECIAL_LETTER_CHARS = ['š','ŋ','ɲ','ɛ','ɔ','ã','ẽ','ĩ','õ','ũ'];
-
-function isLetter(ch) {
-  if (!ch) return false;
-  const c = ch.toLowerCase();
-  return /[a-z]/.test(c) || SPECIAL_LETTER_CHARS.includes(c);
-}
-
-function isVowelChar(ch) {
-  if (!ch) return false;
-  const c = ch.toLowerCase();
-  return VOWEL_LETTERS.includes(c) || c === 'ɛ' || c === 'ɔ' ||
-         Object.keys(DIRECT_NASAL_VOWEL_MAP).includes(c);
-}
-
-// ============================================================
-// TOKENIZER : découpe un mot (lettres uniquement) en tokens
-// { type: 'C'|'V', base: 'K'/'A'/..., mod: null|'double'|'nasalise'|'ouvert' }
-// La marque 'muet' est déterminée dans une seconde passe.
-// ============================================================
-
-function tokenizeWord(word) {
-  const w = word;
-  const wl = word.toLowerCase();
-  const tokens = [];
-  let i = 0;
-  const n = w.length;
-
-  const at = (idx) => (idx < n ? wl[idx] : '');
-
-  while (i < n) {
-    const c0 = at(i), c1 = at(i+1), c2 = at(i+2);
-
-    // --- Voyelle nasalisée saisie directement (ã, ẽ, ĩ, õ, ũ) ---
-    if (DIRECT_NASAL_VOWEL_MAP[c0]) {
-      tokens.push({ type:'V', base: DIRECT_NASAL_VOWEL_MAP[c0], mod:'nasalise', raw: w[i] });
-      i += 1;
-      continue;
-    }
-
-    // --- Voyelle ouverte directe ---
-    if (OPEN_VOWEL_MAP[c0]) {
-      const base = OPEN_VOWEL_MAP[c0];
-      // gémination d'une voyelle ouverte (rare, pas de glyphe dédié -> fallback générique)
-      if (c1 === c0) {
-        tokens.push({ type:'V', base: base, mod:'ouvert_double', raw: w.substr(i,2) });
-        i += 2;
-      } else {
-        tokens.push({ type:'V', base: base, mod:'ouvert', raw: w[i] });
-        i += 1;
-      }
-      continue;
-    }
-
-    // --- Digraphes consonnes (ordre du plus long au plus court) ---
-    if (c0==='t' && c1==='c' && c2==='h') { // tch
-      tokens.push(...consumeConsonant(wl, w, i, 3, 'TS'));
-      i += consumedLen; continue;
-    }
-    if (c0==='s' && c1==='h') { // sh
-      tokens.push(...consumeConsonant(wl, w, i, 2, 'SH'));
-      i += consumedLen; continue;
-    }
-    if (c0==='n' && c1==='g') { // ng -> Ŋ (toujours prioritaire, gourmand)
-      tokens.push(...consumeConsonant(wl, w, i, 2, 'NG'));
-      i += consumedLen; continue;
-    }
-    if (c0==='d' && c1==='j') { // dj
-      tokens.push(...consumeConsonant(wl, w, i, 2, 'DJ'));
-      i += consumedLen; continue;
-    }
-    if (c0==='g' && c1==='n' && isVowelChar(c2)) { // gn + voyelle -> Ɲ
-      tokens.push(...consumeConsonant(wl, w, i, 2, 'GN'));
-      i += consumedLen; continue;
-    }
-    if (c0==='n' && c1==='y' && isVowelChar(c2)) { // ny + voyelle -> Ɲ
-      tokens.push(...consumeConsonant(wl, w, i, 2, 'GN'));
-      i += consumedLen; continue;
-    }
-    if (c0==='n' && c1==='i' && isVowelChar(c2) && c2 !== 'i') { // ni + voyelle -> Ɲ (sauf "nii" = n + i double)
-      tokens.push(...consumeConsonant(wl, w, i, 2, 'GN'));
-      i += consumedLen; continue;
-    }
-    if (c0==='d' && c1==='i' && isVowelChar(c2) && c2 !== 'i') { // di + voyelle -> DJ (sauf "dii" = d + i double)
-      tokens.push(...consumeConsonant(wl, w, i, 2, 'DJ'));
-      i += consumedLen; continue;
-    }
-
-    // --- Voyelle simple (a,e,i,o,u) avec nasalisation / gémination ---
-    if (VOWEL_LETTERS.includes(c0)) {
-      const vName = c0.toUpperCase();
-
-      // gémination de la voyelle (aa, ee, ii, oo, uu)
-      if (c1 === c0) {
-        tokens.push({ type:'V', base: vName, mod:'double', raw: w.substr(i,2) });
-        i += 2;
-        continue;
-      }
-
-      // nasalisation : voyelle + n simple (pas suivi de voyelle, pas doublé)
-      // NB : voyelle+ng (ex. "ang","ing","ong") = voyelle nasalisée + g séparé (règle confirmée)
-      // NB : "m" ne déclenche plus la nasalisation (règle mise à jour) - reste une consonne normale
-      // EXCEPTION : voyelle+n en fin de mot, si le mot fait plus de 3 lettres -> pas de
-      // nasalisation ; le "n" redevient une consonne finale normale (donc muette, règle 3)
-      if (c1 === 'n') {
-        const doubledNasal = (c2 === c1); // "nn"
-        const followedByVowel = isVowelChar(c2);
-        const isFinalN = (i + 2 === n); // le "n" est la dernière lettre du mot
-        const exceptionFinalLongWord = isFinalN && n > 3;
-        if (!doubledNasal && !followedByVowel && !exceptionFinalLongWord) {
-          tokens.push({ type:'V', base: vName, mod:'nasalise', raw: w.substr(i,2) });
-          i += 2;
-          continue;
-        }
-      }
-
-      // voyelle simple
-      tokens.push({ type:'V', base: vName, mod:null, raw: w[i] });
-      i += 1;
-      continue;
-    }
-
-    // --- Consonne simple ---
-    if (SINGLE_CONS[c0]) {
-      const cName = SINGLE_CONS[c0];
-      // gémination : même lettre répétée
-      if (c1 === c0) {
-        tokens.push({ type:'C', base: cName, mod:'double', raw: w.substr(i,2) });
-        i += 2;
-      } else {
-        tokens.push({ type:'C', base: cName, mod:null, raw: w[i] }); // mod 'muet' décidé après
-        i += 1;
-      }
-      continue;
-    }
-
-    // caractère non reconnu dans un "mot" : on l'ignore ici (ne devrait pas arriver,
-    // la segmentation en amont ne groupe que des lettres)
-    i += 1;
-  }
-
-  // --- Seconde passe : déterminer les consonnes muettes ---
-  // muette si : pas suivie d'un token voyelle (fin de mot OU consonne suivante)
-  // une consonne déjà 'double' garde son statut double (pas de muet en plus)
-  for (let k = 0; k < tokens.length; k++) {
-    const t = tokens[k];
-    if (t.type === 'C' && t.mod === null) {
-      const next = tokens[k+1];
-      if (!next || next.type !== 'V') {
-        t.mod = 'muet';
-      }
-    }
-  }
-
-  return tokens;
-}
-
-// petite aide pour consumeConsonant (gère aussi la gémination des digraphes)
-let consumedLen = 0;
-function consumeConsonant(wl, w, i, len, name) {
-  const repeat = wl.substr(i+len, len);
-  const matched = wl.substr(i, len);
-  if (repeat === matched) {
-    consumedLen = len * 2;
-    return [{ type:'C', base:name, mod:'double', raw: w.substr(i, len*2) }];
-  }
-  consumedLen = len;
-  return [{ type:'C', base:name, mod:null, raw: w.substr(i, len) }];
-}
-
-// ============================================================
-// CONVERSION token -> codepoint(s) hexadécimaux
-// ============================================================
-
-function tokenToCodepoints(t) {
-  if (t.type === 'V') {
-    if (t.mod === 'double') return [CP.vowDouble[t.base]];
-    if (t.mod === 'nasalise') return [CP.vowNasalise[t.base]];
-    if (t.mod === 'ouvert') return [CP.vowOuvert[t.base]];
-    if (t.mod === 'ouvert_double') return [CP.vowOuvert[t.base]]; // pas de glyphe double dédié -> forme simple
-    return [CP.vowBase[t.base]];
-  }
-  if (t.type === 'C') {
-    if (t.mod === 'double') {
-      if (CP.consDouble[t.base]) return [CP.consDouble[t.base]];
-      return [CP.consBase[t.base]]; // pas de glyphe double dédié (H) -> forme initiale
-    }
-    if (t.mod === 'muet') {
-      if (CP.consMuet[t.base]) return [CP.consMuet[t.base]];
-      return [CP.consBase[t.base]]; // pas de glyphe muet dédié (SH,TS,J,GN,H) -> forme initiale
-    }
-    return [CP.consBase[t.base]];
-  }
-  return [];
-}
-
-// ============================================================
-// PLAN 16 : U+E000-U+E061 (codes de référence) -> U+10FF7C-U+10FFDD
-// ============================================================
-function plan16(hex) { return 0x10FF7C + (parseInt(hex, 16) - 0xE000); }
-
-// ============================================================
-// TRANSCRIPTION : texte gardé en ORDRE LOGIQUE (ordre de lecture).
-// Aucune inversion ici : l'affichage de droite à gauche est fait par le CSS
-// (une case par glyphe, direction rtl). Seule la copie « pour WhatsApp / Word »
-// retourne le texte, pour les applications qui ne gèrent pas le RTL.
-// ============================================================
-function isDigitChar(ch) { return /[0-9]/.test(ch); }
-
-function splitBlockRuns(block) {
-  const runs = [];
-  let buf = '', bufKind = null;
-  const kindOf = (ch) => isLetter(ch) ? 'letter' : (isDigitChar(ch) ? 'digit' : 'other');
-  for (const ch of block) {
-    const k = kindOf(ch);
-    if (bufKind === null) { bufKind = k; buf = ch; continue; }
-    if (k === bufKind) buf += ch;
-    else { runs.push({ kind: bufKind, value: buf }); buf = ch; bufKind = k; }
-  }
-  if (buf) runs.push({ kind: bufKind, value: buf });
-  return runs;
-}
-
-// Un « mot » = un bloc sans espace. Renvoie la liste de ses caractères (ordre logique).
+// Un « mot » = un bloc sans espace. Renvoie ses caractères (ordre logique) et le détail des lettres.
 function transcribeBlock(block) {
-  const chars = [], codes = [], wordTokenGroups = [];
-  for (const run of splitBlockRuns(block)) {
-    if (run.kind === 'letter') {
-      const tokens = tokenizeWord(run.value);
-      wordTokenGroups.push({ latin: run.value, tokens });
-      for (const t of tokens) for (const cp of tokenToCodepoints(t)) { chars.push(String.fromCodePoint(plan16(cp))); codes.push(plan16(cp)); }
-    } else if (run.kind === 'digit') {
-      for (const ch of run.value) { const cp = plan16(CP.digit[+ch]); chars.push(String.fromCodePoint(cp)); codes.push(cp); }
-    } else {
-      for (const ch of run.value) {
-        let c = ch;
-        if (ch === ',') c = String.fromCodePoint(plan16(CP.virgule));
-        else if (ch === ';') c = String.fromCodePoint(plan16(CP.pointVirgule));
-        else if (ch === '?') c = '⸮'; // point d'interrogation en miroir (règles v1)
-        chars.push(c); codes.push(c.codePointAt(0));
-      }
-    }
-  }
+  const r = A.transcribe(block);
+  const chars = Array.from(r.text);
+  const codes = chars.map(c => c.codePointAt(0));
+  const wordTokenGroups = r.words.map(w => ({ latin: w.latin,
+    tokens: w.tokens.map(t => ({ type: t.t, base: A.tokenName(t).split(':')[0], mod: t.m ? MOD[t.m] : null, raw: t.r })) }));
   return { latin: block, chars, codes, wordTokenGroups };
 }
 
 function transcribe(text) {
-  // NFC ; ɛ̃ -> ẽ et ɔ̃ -> õ (décision de l'auteur) ; è/ê -> ɛ et ô -> ɔ (comme sur ayneha.org).
-  text = text.normalize('NFC')
-    .replace(/ɛ̃/g, 'ẽ').replace(/ɔ̃/g, 'õ')
-    .replace(/[èê]/g, 'ɛ').replace(/[ÈÊ]/g, 'Ɛ').replace(/ô/g, 'ɔ').replace(/Ô/g, 'Ɔ');
   return text.split('\n').map(para => para.split(/\s+/).filter(b => b.length).map(transcribeBlock));
 }
 
@@ -544,8 +291,38 @@ function renderDebug(paras) {
     `</div></div>`).join('');
 }
 
+let sens = 'latin'; // 'latin' : latin -> AYNEHA ; 'ayneha' : AYNEHA -> latin
+let latinSortie = '';
+let clavier = null;
+const VIDE_AY = '<span class="vide">Le texte AYNEHA apparaît ici pendant que vous tapez.</span>';
+const VIDE_LAT = '<span class="vide">Le texte en lettres latines apparaît ici.</span>';
+
+function appliquerSens() {
+  const ay = sens === 'ayneha';
+  document.getElementById('sensBtn').textContent = ay ? '⇄ Passer du latin à AYNEHA' : '⇄ Passer de AYNEHA au latin';
+  document.getElementById('inputLabel').textContent = ay ? 'Texte en AYNEHA' : 'Texte en latin (forme phonétique songhay)';
+  document.getElementById('outputLabel').textContent = ay ? 'Résultat en lettres latines' : 'Résultat en AYNEHA';
+  inputEl.classList.toggle('ay-input', ay);
+  inputEl.placeholder = ay ? 'Tapez avec le clavier AYNEHA ou collez un texte AYNEHA' : 'Ex : haŋa, poŋgeyeŋ, sitarateji, taalammatarey...';
+  if (ay) inputEl.setAttribute('inputmode', 'none'); else inputEl.removeAttribute('inputmode');
+  document.getElementById('specialKeys').hidden = ay;
+  document.getElementById('clavierZone').hidden = !ay;
+  if (ay && !clavier && window.AynehaKeyboard) clavier = new window.AynehaKeyboard(document.getElementById('clavier'), inputEl);
+  ['copyLogBtn', 'copyCodesBtn', 'aideCopie', 'debugToggle'].forEach(id => { document.getElementById(id).hidden = ay; });
+  if (ay) debugPanel.style.display = 'none';
+  document.getElementById('copyBtn').textContent = ay ? 'Copier le texte latin' : 'Copier pour WhatsApp / Word';
+  outputEl.classList.toggle('latin', ay);
+  outputEl.classList.toggle('ay-texte', !ay);
+}
+
 function update() {
   const text = inputEl.value;
+  if (sens === 'ayneha') {
+    latinSortie = A.toLatin(text);
+    if (!text.trim()) { outputEl.innerHTML = VIDE_LAT; return; }
+    outputEl.textContent = latinSortie;
+    return;
+  }
   if (!text.trim()) {
     outputEl.innerHTML = '<span class="vide">Le texte AYNEHA apparaît ici pendant que vous tapez.</span>';
     debugPanel.innerHTML = ''; last = null; return;
@@ -555,6 +332,15 @@ function update() {
   renderDebug(last);
 }
 inputEl.addEventListener('input', update);
+
+document.getElementById('sensBtn').addEventListener('click', () => {
+  const avant = sens === 'latin' ? (last ? texteLogique(last) : '') : latinSortie;
+  sens = sens === 'latin' ? 'ayneha' : 'latin';
+  appliquerSens();
+  inputEl.value = avant;
+  update();
+  inputEl.focus();
+});
 
 document.querySelectorAll('.key-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -589,7 +375,10 @@ async function copier(texte, msg) {
     t.remove(); montrer(ok ? msg : 'Copie impossible : sélectionnez le texte à la main.');
   }
 }
-document.getElementById('copyBtn').addEventListener('click', () => !last ? montrer('Tapez d\'abord un texte.') : copier(texteRetourne(last), 'Copié pour WhatsApp / Word'));
+document.getElementById('copyBtn').addEventListener('click', () => {
+  if (sens === 'ayneha') return latinSortie.trim() ? copier(latinSortie, 'Texte latin copié') : montrer('Tapez d\'abord un texte.');
+  return !last ? montrer('Tapez d\'abord un texte.') : copier(texteRetourne(last), 'Copié pour WhatsApp / Word');
+});
 document.getElementById('copyLogBtn').addEventListener('click', () => !last ? montrer('Tapez d\'abord un texte.') : copier(texteLogique(last), 'Copié en ordre normal'));
 document.getElementById('copyCodesBtn').addEventListener('click', () => !last ? montrer('Tapez d\'abord un texte.') : copier(
   last.map(bl => bl.map(b => b.codes.map(c => c > 0xFFFF || (c >= 0xE000 && c <= 0xF8FF) || c === 0x2E2E ? 'U+' + c.toString(16).toUpperCase() : String.fromCodePoint(c)).join(' ')).join('  ')).join('\n'),

@@ -1,9 +1,9 @@
 // Concepteur et créateur : Mahamadou Issiaka MAIGA (MAIGUS)
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Changer VERSION à chaque mise en ligne (même numéro que version.txt et manifest.json).
-const VERSION = '3.0';
+const VERSION = '4.0';
 const CACHE_NAME = 'ayneha-transcripteur-' + VERSION;
-const ASSETS = ['./', './index.html', './manifest.json', './ayneha-pro.woff2',
+const ASSETS = ['./', './index.html', './manifest.json', './ayneha-pro.woff2', './ayneha.js', './clavier.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
 self.addEventListener('install', (event) => {

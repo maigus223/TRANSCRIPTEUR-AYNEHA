@@ -1,23 +1,33 @@
 # Transcripteur AYNEHA
 
-Outil web (PWA, utilisable hors connexion) qui transcrit le songhay tapé en lettres latines (forme phonétique) vers l'écriture **AYNEHA**, affichée de droite à gauche.
+Outil web (PWA, utilisable hors connexion) qui transcrit le songhay tapé en lettres latines (forme phonétique) vers l'écriture **AYNEHA**, affichée de droite à gauche, et, dans l'autre sens, un texte AYNEHA vers les lettres latines.
 
-*Web tool (installable, offline-capable) that transcribes phonetic Songhay typed in Latin letters into the AYNEHA script, shown right to left.*
+*Web tool (installable, offline-capable) that transcribes phonetic Songhay typed in Latin letters into the AYNEHA script, shown right to left, and the other way round, AYNEHA text into Latin letters.*
 
 **En ligne / Live : https://maigus223.github.io/TRANSCRIPTEUR-AYNEHA/**
 Site officiel : https://ayneha.org
 
 ## Règles de transcription
-- voyelle + n (simple) = nasalisation ; lettre doublée = gémination
-- consonne suivie d'une autre consonne, ou en fin de mot = muette
-- sh / š → Σ · c / tch → TΣ · dj → DJ · ng / ŋ → Ŋ · gn / ny → Ɲ · v → w
+- voyelle + n (simple) = voyelle nasalisée ; lettre doublée = accent double
+- n en fin de mot de plus de trois lettres = N muette ; consonne qui n'est pas suivie d'une voyelle = muette
+- sh / š → Ʃ · c / tch → TƩ · dj, ou di + voyelle → DJ · ny, ou ni + voyelle, ou ɲ → Ɲ · ŋ → Ŋ · v → w
+- ŋ au début d'un mot devant une consonne (ŋda, ŋga) → Ŋ muette ; nb ou np en début de mot → mb ou mp
+- ng, gn → les deux lettres, la première muette
 - ɛ, ɔ saisis directement = voyelles ouvertes ; è / ê → ɛ, ô → ɔ
-- virgule et point-virgule : glyphes AYNEHA ; point d'interrogation en miroir
+- chiffres, virgule et point-virgule : caractères AYNEHA ; point d'interrogation inversé (⸮)
+- Dans l'autre sens (⇄) : chaque caractère AYNEHA donne une seule forme latine, celle du lexique (ã ẽ ĩ õ ũ, ɛ ɔ, lettres doublées, Ʃ = sh, TƩ = c, DJ = dj, Ɲ = ɲ, Ŋ = ŋ)
 
 ## Fonctions
 - Touches rapides : ŋ ɲ ɛ ɔ et voyelles nasales
 - Copie **pour WhatsApp / Word** (texte déjà retourné pour les applications qui ne gèrent pas le droite-à-gauche), copie **en ordre normal**, copie des codes Unicode
 - Détail de la transcription mot par mot, installation sur l'écran d'accueil
+- Bouton **⇄** : AYNEHA → latin, avec le clavier AYNEHA à l'écran (même disposition que l'application AYNEHA Keyboard) ; copie du texte latin
+
+## Version 4.0
+- Transcription dans les deux sens : latin → AYNEHA et AYNEHA → latin (bouton ⇄), avec le clavier AYNEHA à l'écran
+- Même moteur que le transcripteur de ayneha.org (`ayneha.js`) : règles du 13 octobre 2026 (gn, ng), ŋ en début de mot, nb / np en début de mot → mb / mp
+- Police **Ayneha Pro 4.0**
+- Numéro de version affiché sous le titre
 
 ## Version 3.0
 - Police **Ayneha Pro**, caractères du **plan 16** (U+10FF7C-U+10FFDD), comme le clavier, les applications et le site
@@ -26,7 +36,7 @@ Site officiel : https://ayneha.org
 - Mises à jour automatiques : page servie « réseau d'abord » ; changer le même numéro dans `version.txt`, `manifest.json` et `sw.js` à chaque mise en ligne
 
 ## Développement
-HTML/CSS/JS sans dépendance. La police `ayneha-pro.woff2` doit rester à côté de `index.html`.
+HTML/CSS/JS sans dépendance. `ayneha.js` (moteur de transcription, le même que sur ayneha.org), `clavier.js` (clavier AYNEHA) et la police `ayneha-pro.woff2` doivent rester à côté de `index.html`.
 
 ## Contribuer
 Un cas de transcription incorrect ? Ouvrez une *Issue* avec le mot saisi et le résultat attendu.

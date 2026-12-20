@@ -3,7 +3,7 @@
   "short_name": "Transcripteur",
   "description": "Transcripteur latin vers AYNEHA. Concepteur et créateur : Mahamadou Issiaka MAIGA (MAIGUS).",
   "author": "Mahamadou Issiaka MAIGA (MAIGUS)",
-  "version": "3.0",
+  "version": "4.0",
   "lang": "fr",
   "start_url": "./index.html",
   "scope": "./",
