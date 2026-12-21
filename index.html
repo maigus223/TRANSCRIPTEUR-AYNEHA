@@ -150,7 +150,7 @@ button:focus-visible, .key-btn:focus-visible, .debug-toggle:focus-visible { outl
     <div>
       <h1>Transcripteur <span>AYNEHA</span></h1>
       <div class="subtitle">Tapez le songhay en lettres latines : il s'écrit en AYNEHA, de droite à gauche. Avec le bouton ⇄, tapez ou collez un texte AYNEHA pour le lire en lettres latines.</div>
-      <div class="subtitle">Version 4.0</div>
+      <div class="subtitle">Version 4.0.1</div>
     </div>
   </header>
 
@@ -206,8 +206,8 @@ button:focus-visible, .key-btn:focus-visible, .debug-toggle:focus-visible { outl
     <b>Règles appliquées :</b> voyelle + n (simple) = voyelle nasalisée · lettre doublée = accent double ·
     n en fin de mot de plus de trois lettres = N muette · consonne qui n'est pas suivie d'une voyelle = muette ·
     sh / š → Ʃ · c / tch → TƩ · dj, ou di + voyelle → DJ · ny, ou ni + voyelle, ou ɲ → Ɲ · ŋ → Ŋ ·
-    ŋ au début d'un mot devant une consonne (ŋda, ŋga) → Ŋ muette · nb ou np en début de mot → mb ou mp ·
-    ng, gn → les deux lettres, la première muette · ɛ / è, ɔ / ô → E et O ouverts · v → w ·
+    ŋ au début d'un mot devant une consonne (ŋda, ŋga) → Ŋ muette · n en début de mot devant une consonne : nb, np → mb, mp ; nm → mm ; devant toute autre consonne → ŋ (nda → ŋda) ·
+    ng, gn au milieu d'un mot → les deux lettres, la première muette · ɛ / è, ɔ / ô → E et O ouverts · v → w ·
     chiffres, virgule et point-virgule → caractères AYNEHA · point d'interrogation inversé (⸮).<br>
     <b>Dans l'autre sens (⇄) :</b> chaque caractère AYNEHA donne une seule forme latine, celle du lexique :
     ã ẽ ĩ õ ũ, ɛ ɔ, lettres doublées, Ʃ = sh, TƩ = c, DJ = dj, Ɲ = ɲ, Ŋ = ŋ.
@@ -223,7 +223,7 @@ button:focus-visible, .key-btn:focus-visible, .debug-toggle:focus-visible { outl
 <script src="clavier.js"></script>
 <script>
 // ============================================================
-// MOTEUR : le même que sur ayneha.org (ayneha.js, version 4.0).
+// MOTEUR : le même que sur ayneha.org (ayneha.js, version 4.0.1).
 // Latin -> AYNEHA : Ayneha.transcribe ; AYNEHA -> latin : Ayneha.toLatin.
 // Le texte est gardé en ORDRE LOGIQUE ; l'affichage de droite à gauche est fait par le CSS.
 // ============================================================

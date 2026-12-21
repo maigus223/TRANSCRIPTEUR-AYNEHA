@@ -11,7 +11,7 @@ Site officiel : https://ayneha.org
 - voyelle + n (simple) = voyelle nasalisée ; lettre doublée = accent double
 - n en fin de mot de plus de trois lettres = N muette ; consonne qui n'est pas suivie d'une voyelle = muette
 - sh / š → Ʃ · c / tch → TƩ · dj, ou di + voyelle → DJ · ny, ou ni + voyelle, ou ɲ → Ɲ · ŋ → Ŋ · v → w
-- ŋ au début d'un mot devant une consonne (ŋda, ŋga) → Ŋ muette ; nb ou np en début de mot → mb ou mp
+- ŋ au début d'un mot devant une consonne (ŋda, ŋga) → Ŋ muette ; n en début de mot devant une consonne : nb, np → mb, mp ; nm → mm ; devant toute autre consonne → ŋ (nda → ŋda)
 - ng, gn → les deux lettres, la première muette
 - ɛ, ɔ saisis directement = voyelles ouvertes ; è / ê → ɛ, ô → ɔ
 - chiffres, virgule et point-virgule : caractères AYNEHA ; point d'interrogation inversé (⸮)
@@ -23,9 +23,13 @@ Site officiel : https://ayneha.org
 - Détail de la transcription mot par mot, installation sur l'écran d'accueil
 - Bouton **⇄** : AYNEHA → latin, avec le clavier AYNEHA à l'écran (même disposition que l'application AYNEHA Keyboard) ; copie du texte latin
 
+## Version 4.0.1 (21 déc. 2026)
+
+- Règle complète de l'auteur, en début de mot, n devant une consonne : nb, np → mb, mp ; nm → mm ; devant toute autre consonne → ŋ (nw → ŋw, ng → ŋg, nt → ŋt, nl → ŋl, ns → ŋs, nc → ŋc, nr → ŋr, nd → ŋd).
+
 ## Version 4.0
 - Transcription dans les deux sens : latin → AYNEHA et AYNEHA → latin (bouton ⇄), avec le clavier AYNEHA à l'écran
-- Même moteur que le transcripteur de ayneha.org (`ayneha.js`) : règles du 13 octobre 2026 (gn, ng), ŋ en début de mot, nb / np en début de mot → mb / mp
+- Même moteur que le transcripteur de ayneha.org (`ayneha.js`) : règles du 13 octobre 2026 (gn, ng), ŋ en début de mot, n en début de mot devant une consonne (nb, np → mb, mp ; nm → mm ; sinon → ŋ)
 - Police **Ayneha Pro 4.0**
 - Numéro de version affiché sous le titre
 
