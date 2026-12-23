@@ -3,6 +3,8 @@
 // Changer VERSION à chaque mise en ligne (même numéro que version.txt et manifest.json).
 const VERSION = '4.0.1';
 const CACHE_NAME = 'ayneha-transcripteur-' + VERSION;
+// N'efface que ses propres anciens caches : les autres outils partagent la même adresse.
+const PREFIXES = ['ayneha-transcripteur-'];
 const ASSETS = ['./', './index.html', './manifest.json', './ayneha-pro.woff2', './ayneha.js', './clavier.js',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png'];
 
@@ -12,7 +14,7 @@ self.addEventListener('install', (event) => {
 });
 self.addEventListener('activate', (event) => {
   event.waitUntil(caches.keys().then((keys) =>
-    Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));
+    Promise.all(keys.filter((k) => k !== CACHE_NAME && PREFIXES.some((p) => k.startsWith(p))).map((k) => caches.delete(k)))));
   self.clients.claim();
 });
 // La page et version.txt : réseau d'abord (mises à jour), cache si hors connexion.
